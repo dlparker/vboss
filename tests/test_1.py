@@ -15,16 +15,16 @@ from cmdr.store.task_db import (TaskDB, TaskRecord, ProjectRecord, PhaseRecord, 
 
 @pytest.fixture
 def create_db():
-    sourcedir = Path(__file__).resolve().parent
+    db_dir = Path("/tmp")
     target_db_name = "discard_test_db.sqlite"
-    target_db_path = Path(sourcedir, target_db_name)
+    target_db_path = db_dir / target_db_name
     if target_db_path.exists():
         target_db_path.unlink()
-    task_db = TaskDB(sourcedir, name_override=target_db_name, autocreate=True)
-    return [task_db, sourcedir, target_db_name]
+    task_db = TaskDB(db_dir, name_override=target_db_name, autocreate=True)
+    return [task_db, db_dir, target_db_name]
 
 def test_tasks_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
 
     with pytest.raises(Exception):
         bad_db = TaskDB('.', name_override="foooo")
@@ -77,7 +77,7 @@ def test_tasks_1(create_db):
     with pytest.raises(Exception):
         todos = task_db.get_tasks_by_status('ToDo')  
 
-    task_db2 = TaskDB(sourcedir, name_override=target_db_name)
+    task_db2 = TaskDB(db_dir, name_override=target_db_name)
 
     todos = task_db2.get_tasks_by_status('ToDo')  
     assert len(todos) == 2
@@ -101,7 +101,7 @@ def test_tasks_1(create_db):
     assert len(todos) == 2
 
 def test_projects_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     
     proj_1 = task_db.add_project("proj_1", "some things")
     assert "proj_1" in str(proj_1)
@@ -185,7 +185,7 @@ def test_projects_1(create_db):
 
 
 def test_project_tasks(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
 
     proj_1 = ProjectRecord(task_db=task_db, project_id=None, name="proj_1", description="some things")
     assert len(proj_1.get_tasks()) == 0
@@ -239,7 +239,7 @@ def test_project_tasks(create_db):
     
     
 def test_task_depends_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     task1 = task_db.add_task('task1', 'foobar', 'ToDo')
     task2 = task_db.add_task('task2', None, 'ToDo')
     did = task2.add_blocker(task1)
@@ -284,7 +284,7 @@ def test_task_depends_1(create_db):
     
 
 def test_phases_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     
     proj_1 = task_db.add_project("proj_1", "some things")
     phase_1 = task_db.add_phase("phase_1", "phase of project 1 some things", project=proj_1)
@@ -357,7 +357,7 @@ def test_phases_1(create_db):
     phase_3.delete_from_db()
 
 def test_phases_links_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     
     proj_1 = task_db.add_project("proj_1", "some things")
     with pytest.raises(Exception):
@@ -452,7 +452,7 @@ def test_phases_links_1(create_db):
     
     
 def test_phase_tasks(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
 
     proj_1 = ProjectRecord(task_db=task_db, project_id=None, name="proj_1", description="some things")
     proj_1.save()
@@ -604,7 +604,7 @@ def test_phase_tasks(create_db):
     
     
 def test_wrappers_1(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     
     proj_1 = task_db.add_project("proj_1", "some things")
     assert "proj_1" in str(proj_1)
@@ -667,7 +667,7 @@ def test_wrappers_1(create_db):
     assert task_2.phase is None
 
 def test_json(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
     
     proj_1 = task_db.add_project("proj_1", "some things")
     pj1 = json.dumps(proj_1.to_json_dict())
@@ -689,7 +689,7 @@ def test_json(create_db):
     
     
 def test_backups(create_db):
-    task_db, sourcedir, target_db_name = create_db
+    task_db, db_dir, target_db_name = create_db
 
     # We don't want our original database to have id values that
     # will get duplicated because the order of insertion is the same
@@ -736,11 +736,11 @@ def test_backups(create_db):
     did = o_task_2.add_blocker(o_task_1)
     
     
-    target_db_path = Path(sourcedir, 'test_backup.sqlite')
+    target_db_path = Path(db_dir, 'test_backup.sqlite')
     if target_db_path.exists():
         target_db_path.unlink()
-    task_db.make_backup(sourcedir, 'test_backup.sqlite')
-    bdb = TaskDB(sourcedir, 'test_backup.sqlite')
+    task_db.make_backup(db_dir, 'test_backup.sqlite')
+    bdb = TaskDB(db_dir, 'test_backup.sqlite')
 
     n_proj_1 = bdb.get_project_by_name('proj_1')
     # should be a diffent id, so equal fail
