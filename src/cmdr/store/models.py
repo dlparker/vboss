@@ -97,6 +97,7 @@ class TrackingWrapper():
 
 
 class Blocker(SQLModel, table=True):
+    __tablename__ = 'blockers'  # Match TaskDB table name
     __table_args__ = {'sqlite_autoincrement': True}
     id: Optional[int] = Field(default=None, primary_key=True)
     item: int = Field(index=True)
