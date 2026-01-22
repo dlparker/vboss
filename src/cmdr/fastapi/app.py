@@ -3,58 +3,41 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from cmdr.fastapi.api import router as api_router
-from cmdr.fastapi.deps import configure, close_db
+from cmdr.store.models import ModelDB
+from cmdr.fastapi.api import KBoardService
+from cmdr.fastapi.ui_router import UIRouter
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Application lifespan handler for startup/shutdown."""
-    # Startup
-    yield
-    # Shutdown
-    close_db()
+class CmdrServer:
 
+    def __init__(self, db_dir: str = ".", db_name: str = "cmdr.sqlite"):
+        self.db_dir = db_dir
+        self.db_name = db_name
+        self.db = ModelDB(store_dir=db_dir, name_override=db_name, autocreate=True)
+        self.title = "Cmdr API",
+        self.description = "Task management REST API",
+        self.api_version =  "0.1.0"
+        self.app = FastAPI(title=self.title,
+                           description=self.description,
+                           version=self.api_version,
+                           lifespan=self.lifespan)
 
-def create_app(
-    db_dir: str = ".",
-    db_name: str = "cmdr.sqlite",
-    title: str = "Cmdr API",
-    description: str = "Task management REST API",
-    version: str = "0.1.0"
-) -> FastAPI:
-    """Create and configure the FastAPI application.
+        self.kboard_service = KBoardService(self)
+        self.kboard_service.add_domain("move_out", self.db)
+        self.app.include_router(self.kboard_service.become_router())
+        self.ui_router = UIRouter(self)
+        self.app.include_router(self.ui_router.become_router())
 
-    Args:
-        db_dir: Directory for the database file
-        db_name: Name of the database file
-        title: API title
-        description: API description
-        version: API version
+    def add_router(self, router):
+        self.app.include_router(router)
 
-    Returns:
-        Configured FastAPI application
-    """
-    # Configure database settings
-    configure(db_dir=db_dir, db_name=db_name)
-
-    app = FastAPI(
-        title=title,
-        description=description,
-        version=version,
-        lifespan=lifespan
-    )
-
-    # Include REST API router
-    app.include_router(api_router)
-
-    # Future: UI router can be added here
-    from cmdr.fastapi.ui_router import UIRouter
-    ui_router = UIRouter(None)
-    app.include_router(ui_router.become_router())
-
-    return app
-
-
-# Default application instance for running with uvicorn
-app = create_app()
+    async def shutdown(self):
+        self.db.close()
+        
+    @asynccontextmanager
+    async def lifespan(self, app: FastAPI):
+        """Application lifespan handler for startup/shutdown."""
+        # Startup
+        yield
+        # Shutdown
+        await self.shutdown()
