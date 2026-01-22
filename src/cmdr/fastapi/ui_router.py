@@ -66,5 +66,89 @@ class UIRouter:
                 {"request": request, "status": status_data}
             )
 
+        # ====================================================================
+        # Tree View Routes
+        # ====================================================================
+
+        @router.get("/tree", response_class=HTMLResponse)
+        async def tree_page(request: Request):
+            """Render the tree view page."""
+            return self.templates.TemplateResponse(
+                "tree.html",
+                {"request": request}
+            )
+
+        @router.get("/ui/tree/domains", response_class=HTMLResponse)
+        async def tree_domains(request: Request):
+            """Return domains list for tree view."""
+            api = self.server.kboard_service
+            domains = [
+                {"name": name, "description": item.get("description")}
+                for name, item in api.domains.items()
+            ]
+            return self.templates.TemplateResponse(
+                "tree_domains.html",
+                {"request": request, "domains": domains}
+            )
+
+        @router.get("/ui/tree/domain/{domain}/projects", response_class=HTMLResponse)
+        async def tree_domain_projects(request: Request, domain: str):
+            """Return projects for a domain."""
+            api = self.server.kboard_service
+            db = api._get_db(domain)
+            projects = db.get_projects()
+            return self.templates.TemplateResponse(
+                "tree_projects.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "projects": projects
+                }
+            )
+
+        @router.get("/ui/tree/domain/{domain}/project/{project_id}/children", response_class=HTMLResponse)
+        async def tree_project_children(request: Request, domain: str, project_id: int):
+            """Return phases and tasks for a project."""
+            api = self.server.kboard_service
+            db = api._get_db(domain)
+            project = db.get_project_by_id(project_id)
+            if not project:
+                raise HTTPException(status_code=404, detail="Project not found")
+
+            phases = project.get_phases()
+            # Get tasks that are directly in the project (not in a phase)
+            all_tasks = project.get_tasks()
+            direct_tasks = [t for t in all_tasks if t.phase_id is None]
+
+            return self.templates.TemplateResponse(
+                "tree_project_children.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "project": project,
+                    "phases": phases,
+                    "tasks": direct_tasks
+                }
+            )
+
+        @router.get("/ui/tree/domain/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse)
+        async def tree_phase_tasks(request: Request, domain: str, phase_id: int):
+            """Return tasks for a phase."""
+            api = self.server.kboard_service
+            db = api._get_db(domain)
+            phase = db.get_phase_by_id(phase_id)
+            if not phase:
+                raise HTTPException(status_code=404, detail="Phase not found")
+
+            tasks = phase.get_tasks()
+            return self.templates.TemplateResponse(
+                "tree_tasks.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "phase": phase,
+                    "tasks": tasks
+                }
+            )
 
         return router

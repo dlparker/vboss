@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}CMDR - Tree View{% endblock %}
+
+{% block extra_head %}
+<style>
+    .tree-node {
+        border-left: 2px solid hsl(var(--bc) / 0.2);
+        margin-left: 0.5rem;
+        padding-left: 0.75rem;
+    }
+    .tree-toggle {
+        cursor: pointer;
+        user-select: none;
+    }
+    .tree-toggle:hover {
+        background-color: hsl(var(--bc) / 0.1);
+    }
+    .tree-icon {
+        transition: transform 0.2s ease;
+    }
+    .tree-icon.expanded {
+        transform: rotate(90deg);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold mb-4">Tree View</h1>
+    <p class="text-base-content/70 mb-6">Explore domains, projects, phases, and tasks in a hierarchical view.</p>
+
+    <!-- Tree Container -->
+    <div class="card bg-base-200 shadow-xl">
+        <div class="card-body">
+            <h2 class="card-title mb-4">Data Explorer</h2>
+
+            <!-- Domains will be loaded here -->
+            <div
+                id="tree-root"
+                hx-get="/ui/tree/domains"
+                hx-trigger="load"
+                hx-swap="innerHTML"
+            >
+                <div class="flex justify-center p-8">
+                    <span class="loading loading-spinner loading-lg"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Toggle tree node expansion
+    function toggleTreeNode(element) {
+        const icon = element.querySelector('.tree-icon');
+        const children = element.nextElementSibling;
+
+        if (icon) {
+            icon.classList.toggle('expanded');
+        }
+
+        if (children && children.classList.contains('tree-children')) {
+            children.classList.toggle('hidden');
+        }
+    }
+</script>
+{% endblock %}

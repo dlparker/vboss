@@ -25,7 +25,7 @@ async def main():
         server.app,
         host='0.0.0.0',
         port=8080,
-        log_level=logging.WARNING
+        log_level=logging.INFO
     )
     
     server = uvicorn.Server(config)
