@@ -1,4 +1,5 @@
 """REST API router with CRUD operations for task management."""
+from pathlib import Path
 from typing import Optional
 from datetime import datetime
 
@@ -11,6 +12,12 @@ from cmdr.store.models import ModelDB
 # ============================================================================
 # Pydantic models for request/response
 # ============================================================================
+
+class DomainResponse(BaseModel):
+    name: str
+    filepath: str
+    description: Optional[str] = None
+
 
 class ProjectCreate(BaseModel):
     name: str
@@ -107,11 +114,12 @@ class KBoardService:
         self.domains: dict[str, ModelDB] = {}
         self._router = APIRouter(prefix="/api", tags=["api"])
 
-    def add_domain(self, name: str, db: ModelDB):
-        self.domains[name] = db
+    def add_domain(self, name: str, db: ModelDB, path: Path, description: Optional[str] = None):
+        self.domains[name] = dict(name=name, db=db, path=path, description=description)
 
     def become_router(self) -> APIRouter:
         """Return a router with all routes bound to this instance."""
+        self._router.add_api_route("/domains", self.list_domains, methods=["GET"], response_model=list[DomainResponse])
         self._router.add_api_route("/{domain}/projects", self.list_projects, methods=["GET"], response_model=list[ProjectResponse])
         self._router.add_api_route("/{domain}/projects/{project_id}", self.get_project, methods=["GET"], response_model=ProjectResponse)
         self._router.add_api_route("/{domain}/projects", self.create_project, methods=["POST"], response_model=ProjectResponse, status_code=201)
@@ -139,13 +147,17 @@ class KBoardService:
     def _get_db(self, domain: str) -> ModelDB:
         """Get the database for the given domain."""
         if domain == "default":
-            
-            return self.domains[next(iter(self.domains))]
-        return self.domains[domain]
+            return self.domains[next(iter(self.domains))]['db']
+        return self.domains[domain]['db']
 
     # ========================================================================
     # Project endpoints
     # ========================================================================
+
+    async def list_domains(self):
+        return [DomainResponse(name=name,
+                               filepath=str(item['path']), description=item['description'])
+                for name, item in self.domains.items()]
 
     async def list_projects(self, domain: str, parent_id: Optional[int] = None):
         """List all projects, optionally filtered by parent."""

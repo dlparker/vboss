@@ -20,22 +20,7 @@ async def main():
         help=f'Path to config file (default: {default_config})'
     )
     args = parser.parse_args()
-    with open(args.config) as f:
-        config = json.load(f)
-
-    assert "databases" in config
-    assert isinstance(config['databases'], dict)
-    for name, path_str in config['databases'].items():
-        if path_str.startswith('/'):
-            path = Path(path_str)
-        elif path_str.startswith('./'):
-            path = args.config.parent / path_str
-        else:
-            raise Exception(f"cannot figure out path string {path_str}")
-        assert path.exists()
-        config['databases'][name] = path
-    
-    server = CmdrServer(config)
+    server = CmdrServer(args.config)
     config = uvicorn.Config(
         server.app,
         host='0.0.0.0',
