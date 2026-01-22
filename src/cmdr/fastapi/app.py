@@ -1,4 +1,3 @@
-"""FastAPI application factory."""
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,10 +9,12 @@ from cmdr.fastapi.ui_router import UIRouter
 
 class CmdrServer:
 
-    def __init__(self, db_dir: str = ".", db_name: str = "cmdr.sqlite"):
-        self.db_dir = db_dir
-        self.db_name = db_name
-        self.db = ModelDB(store_dir=db_dir, name_override=db_name, autocreate=True)
+    def __init__(self, config: dict):
+        self.config = config
+        self.db_catalog = {}
+        for name, path in config['databases'].items():
+            assert path.exists()
+            self.db_catalog[name] = ModelDB(store_dir=path.parent, name_override=path.name)
         self.title = "Cmdr API",
         self.description = "Task management REST API",
         self.api_version =  "0.1.0"
@@ -23,7 +24,9 @@ class CmdrServer:
                            lifespan=self.lifespan)
 
         self.kboard_service = KBoardService(self)
-        self.kboard_service.add_domain("move_out", self.db)
+        for name, db in self.db_catalog.items():
+            self.kboard_service.add_domain(name, db)
+            
         self.app.include_router(self.kboard_service.become_router())
         self.ui_router = UIRouter(self)
         self.app.include_router(self.ui_router.become_router())

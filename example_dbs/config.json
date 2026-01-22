@@ -1,0 +1,5 @@
+{
+    "databases": {
+        "move_out": "./task_db.sqlite"
+    }
+}
