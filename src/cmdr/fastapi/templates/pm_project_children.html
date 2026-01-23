@@ -1,4 +1,4 @@
-{# Shows phases and tasks for a project #}
+{# Shows phases and tasks for a project — using named routes via url_for #}
 
 {% if phases or tasks %}
 <ul class="space-y-1">
@@ -21,7 +21,7 @@
                 <li>
                     <div
                         class="tree-toggle flex items-center gap-2 p-2 rounded-lg"
-                        hx-get="/ui/pm/{{ domain }}/phase/{{ phase.phase_id }}/tasks"
+                        hx-get="{{ url_for('pm:phase-tasks-partial', domain=domain, phase_id=phase.phase_id) }}"
                         hx-target="#domain-{{domain}}-phase-{{ phase.phase_id }}-tasks"
                         hx-swap="innerHTML"
                         hx-trigger="click once"
