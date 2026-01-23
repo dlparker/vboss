@@ -22,8 +22,8 @@ class CmdrServer:
     def __init__(self, config_path: str):
         self.domain_catalog = DomainCatalog.from_json_config(config_path)
         self.kboard_service = PMDBAPIService(self)
-        self.title = "Cmdr API",
-        self.description = "Task management REST API",
+        self.title = "Cmdr API"
+        self.description = "Task management REST API"
         self.api_version =  "0.1.0"
         self.app = FastAPI(title=self.title,
                            description=self.description,
