@@ -1,12 +1,13 @@
 from pathlib import Path
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
+import json
 import logging
 
 from sqlmodel import SQLModel, Field, Session, create_engine, select, Relationship
 
 log = logging.getLogger(__name__)
-
 
 class FilterWrapper(dict):
 
@@ -1179,3 +1180,43 @@ class ModelDB:
 
         otb.close()
         return otb.filepath
+
+
+@dataclass
+class PMDBDomain:
+    name: str
+    db_path: Path
+    description: str
+    db: ModelDB
+
+
+@dataclass
+class DomainCatalog:
+    pmdb_domains: Optional[dict[str,PMDBDomain]] = field(default_factory=dict)
+
+    @classmethod
+    def from_json_config(cls, config_path):
+        with open(config_path) as f:
+            config = json.load(f)
+        assert "databases" in config
+        assert isinstance(config['databases'], dict)
+        catalog = cls()
+        for name, data in config['databases'].items():
+            assert "path" in data
+            assert "description" in data
+            path_str = data['path']
+            if path_str.startswith('/'):
+                path = Path(path_str)
+            elif path_str.startswith('./'):
+                path = config_path.parent / path_str
+            else:
+                raise Exception(f"cannot figure out path string {path_str}")
+            assert path.exists()
+            domain = PMDBDomain(name=name,
+                                db_path=path,
+                                description = data['description'],
+                                db=ModelDB(store_dir=path.parent, name_override=path.name)
+                                )
+            
+            catalog.pmdb_domains[name] = domain
+        return catalog

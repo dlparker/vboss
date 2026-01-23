@@ -33,6 +33,7 @@ class UIRouter:
 
     def __init__(self, server):
         self.server = server
+        self.domain_catalog = server.domain_catalog
         # Set up Jinja2 templates
         templates_dir = Path(__file__).parent / "templates"
         self.templates = Jinja2Templates(directory=str(templates_dir))
@@ -81,10 +82,9 @@ class UIRouter:
         @router.get("/ui/tree/domains", response_class=HTMLResponse)
         async def tree_domains(request: Request):
             """Return domains list for tree view."""
-            api = self.server.kboard_service
             domains = [
-                {"name": name, "description": item.get("description")}
-                for name, item in api.domains.items()
+                {"name": name, "description": item.description}
+                for name, item in self.domain_catalog.pmdb_domains.items()
             ]
             return self.templates.TemplateResponse(
                 "tree_domains.html",
@@ -94,8 +94,7 @@ class UIRouter:
         @router.get("/ui/tree/domain/{domain}/projects", response_class=HTMLResponse)
         async def tree_domain_projects(request: Request, domain: str):
             """Return projects for a domain."""
-            api = self.server.kboard_service
-            db = api._get_db(domain)
+            db = self.domain_catalog.pmdb_domains[domain].db
             projects = db.get_projects()
             return self.templates.TemplateResponse(
                 "tree_projects.html",
@@ -109,8 +108,7 @@ class UIRouter:
         @router.get("/ui/tree/domain/{domain}/project/{project_id}/children", response_class=HTMLResponse)
         async def tree_project_children(request: Request, domain: str, project_id: int):
             """Return phases and tasks for a project."""
-            api = self.server.kboard_service
-            db = api._get_db(domain)
+            db = self.domain_catalog.pmdb_domains[domain].db
             project = db.get_project_by_id(project_id)
             if not project:
                 raise HTTPException(status_code=404, detail="Project not found")
@@ -134,8 +132,7 @@ class UIRouter:
         @router.get("/ui/tree/domain/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse)
         async def tree_phase_tasks(request: Request, domain: str, phase_id: int):
             """Return tasks for a phase."""
-            api = self.server.kboard_service
-            db = api._get_db(domain)
+            db = self.domain_catalog.pmdb_domains[domain].db
             phase = db.get_phase_by_id(phase_id)
             if not phase:
                 raise HTTPException(status_code=404, detail="Phase not found")

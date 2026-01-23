@@ -107,15 +107,12 @@ class BlockerResponse(BaseModel):
     status: str
 
 
-class KBoardService:
+class PMDBAPIService:
 
     def __init__(self, server):
         self.server = server
-        self.domains: dict[str, ModelDB] = {}
+        self.domain_catalog = server.domain_catalog
         self._router = APIRouter(prefix="/api", tags=["api"])
-
-    def add_domain(self, name: str, db: ModelDB, path: Path, description: Optional[str] = None):
-        self.domains[name] = dict(name=name, db=db, path=path, description=description)
 
     def become_router(self) -> APIRouter:
         """Return a router with all routes bound to this instance."""
@@ -145,10 +142,9 @@ class KBoardService:
         return self._router
 
     def _get_db(self, domain: str) -> ModelDB:
-        """Get the database for the given domain."""
         if domain == "default":
-            return self.domains[next(iter(self.domains))]['db']
-        return self.domains[domain]['db']
+            domain = next(iter(self.domain_catalog.pmdb_domains))
+        return self.domain_catalog.pmdb_domains[domain].db
 
     # ========================================================================
     # Project endpoints
@@ -156,8 +152,8 @@ class KBoardService:
 
     async def list_domains(self):
         return [DomainResponse(name=name,
-                               filepath=str(item['path']), description=item['description'])
-                for name, item in self.domains.items()]
+                               filepath=str(item['db_path']), description=item['description'])
+                for name, item in self.domain_catalog.pmdb_domains.items()]
 
     async def list_projects(self, domain: str, parent_id: Optional[int] = None):
         """List all projects, optionally filtered by parent."""
