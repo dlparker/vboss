@@ -107,6 +107,10 @@ class BlockerResponse(BaseModel):
     status: str
 
 
+class TAPFocusResponse(BaseModel):
+    task_id: Optional[int] = None
+    uuid: str
+
 class PMDBAPIService:
 
     def __init__(self, server):
@@ -116,6 +120,8 @@ class PMDBAPIService:
 
     def become_router(self) -> APIRouter:
         """Return a router with all routes bound to this instance."""
+        self._router.add_api_route("/tap_focus/set_task", self.set_tap_task, methods=["GET"], response_model=TAPFocusResponse)
+        self._router.add_api_route("/tap_focus", self.get_tap_focus, methods=["GET"], response_model=TAPFocusResponse)
         self._router.add_api_route("/domains", self.list_domains, methods=["GET"], response_model=list[DomainResponse])
         self._router.add_api_route("/{domain}/projects", self.list_projects, methods=["GET"], response_model=list[ProjectResponse])
         self._router.add_api_route("/{domain}/projects/{project_id}", self.get_project, methods=["GET"], response_model=ProjectResponse)
@@ -146,13 +152,40 @@ class PMDBAPIService:
             domain = next(iter(self.domain_catalog.pmdb_domains))
         return self.domain_catalog.pmdb_domains[domain].db
 
+    async def get_tap_focus(self):
+        from cmdr.fastapi.app import TAPFocus
+        if self.server.tap_focus is None:
+            domain = next(iter(self.domain_catalog.pmdb_domains))
+            db = self.domain_catalog.pmdb_domains[domain].db
+            f_dict = dict(domain=domain, url_name="pm:", task_id=1)
+            focus = self.server.tap_focus = TAPFocus(state=f_dict)
+        else:
+            focus = self.server.tap_focus
+            db = self.domain_catalog.pmdb_domains[focus.state['domain']].db
+        return TAPFocusResponse(task_id=self.server.tap_focus.state['task_id'],
+                                uuid=self.server.tap_focus.focus_id)
+
+    async def set_tap_task(self, task_id:int):
+        from cmdr.fastapi.app import TAPFocus
+        if self.server.tap_focus is None:
+            db = self.domain_catalog.pmdb_domains[domain].db
+            f_dict = dict(domain=domain, url_name="pm:", task_id=task_id)
+            focus = self.server.tap_focus = TAPFocus(state=f_dict)
+        else:
+            focus = self.server.tap_focus
+            focus.state['task_id'] = task_id
+            db = self.domain_catalog.pmdb_domains[focus.state['domain']].db
+        return TAPFocusResponse(task_id=self.server.tap_focus.state['task_id'],
+                                uuid=self.server.tap_focus.focus_id)
+
+                               
     # ========================================================================
     # Project endpoints
     # ========================================================================
 
     async def list_domains(self):
         return [DomainResponse(name=name,
-                               filepath=str(item['db_path']), description=item['description'])
+                               filepath=str(item.db_path), description=item.description)
                 for name, item in self.domain_catalog.pmdb_domains.items()]
 
     async def list_projects(self, domain: str, parent_id: Optional[int] = None):

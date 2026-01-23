@@ -2,16 +2,13 @@
 
 {% block title %}TAP Focus{% endblock %}
 {% block sb_main_content %}
-<main class="flex-1 p-6">
+<main id="tap-focus-content" class="flex-1 p-6"
+      hx-get="{{ url_for('pm:tap-task') }}"
+      hx-trigger="every 1s"
+      hx-select="#tap-focus-content"
+      hx-swap="outerHTML">
   {% if task %}
-  <div
-    hx-get="{{ url_for('pm:task-detail-partial', domain=domain, task_id=task.task_id) }}"
-            hx-target="#domain-{{domain}}-task-{{ task.task_id }}"
-            hx-swap="innerHTML"
-    >
-  </div>
-  
-  <ul class="space-y-1" id="domain-{{domain}}-task-{{ task.task_id }}">
+  <ul class="space-y-1">
     <li class="flex items-center gap-2 p-2 rounded-lg hover:bg-base-300">
       ID: {{ task.task_id }}
     </li>
