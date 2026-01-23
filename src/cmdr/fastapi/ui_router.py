@@ -71,33 +71,25 @@ class UIRouter:
         # Tree View Routes
         # ====================================================================
 
-        @router.get("/tree", response_class=HTMLResponse)
-        async def tree_page(request: Request):
-            """Render the tree view page."""
-            return self.templates.TemplateResponse(
-                "tree.html",
-                {"request": request}
-            )
-
-        @router.get("/ui/tree/domains", response_class=HTMLResponse)
-        async def tree_domains(request: Request):
+        @router.get("/ui/domains", response_class=HTMLResponse)
+        async def pm_domains(request: Request):
             """Return domains list for tree view."""
             domains = [
                 {"name": name, "description": item.description}
                 for name, item in self.domain_catalog.pmdb_domains.items()
             ]
             return self.templates.TemplateResponse(
-                "tree_domains.html",
+                "pm_domains.html",
                 {"request": request, "domains": domains}
             )
 
-        @router.get("/ui/tree/domain/{domain}/projects", response_class=HTMLResponse)
-        async def tree_domain_projects(request: Request, domain: str):
+        @router.get("/ui/pm/{domain}/projects", response_class=HTMLResponse)
+        async def pm_projects(request: Request, domain: str):
             """Return projects for a domain."""
             db = self.domain_catalog.pmdb_domains[domain].db
             projects = db.get_projects()
             return self.templates.TemplateResponse(
-                "tree_projects.html",
+                "pm_projects.html",
                 {
                     "request": request,
                     "domain": domain,
@@ -105,8 +97,8 @@ class UIRouter:
                 }
             )
 
-        @router.get("/ui/tree/domain/{domain}/project/{project_id}/children", response_class=HTMLResponse)
-        async def tree_project_children(request: Request, domain: str, project_id: int):
+        @router.get("/ui/pm/{domain}/project/{project_id}/children", response_class=HTMLResponse)
+        async def pm_project_children(request: Request, domain: str, project_id: int):
             """Return phases and tasks for a project."""
             db = self.domain_catalog.pmdb_domains[domain].db
             project = db.get_project_by_id(project_id)
@@ -119,7 +111,7 @@ class UIRouter:
             direct_tasks = [t for t in all_tasks if t.phase_id is None]
 
             return self.templates.TemplateResponse(
-                "tree_project_children.html",
+                "pm_project_children.html",
                 {
                     "request": request,
                     "domain": domain,
@@ -129,8 +121,8 @@ class UIRouter:
                 }
             )
 
-        @router.get("/ui/tree/domain/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse)
-        async def tree_phase_tasks(request: Request, domain: str, phase_id: int):
+        @router.get("/ui/pm/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse)
+        async def pm_phase_tasks(request: Request, domain: str, phase_id: int):
             """Return tasks for a phase."""
             db = self.domain_catalog.pmdb_domains[domain].db
             phase = db.get_phase_by_id(phase_id)
@@ -139,7 +131,7 @@ class UIRouter:
 
             tasks = phase.get_tasks()
             return self.templates.TemplateResponse(
-                "tree_tasks.html",
+                "pm_tasks.html",
                 {
                     "request": request,
                     "domain": domain,
@@ -148,4 +140,23 @@ class UIRouter:
                 }
             )
 
+
+        @router.get("/ui/pm/{domain}/task/{task_id}", response_class=HTMLResponse)
+        async def pm_task(request: Request, domain: str, task_id: int):
+            """Return tasks for a phase."""
+            db = self.domain_catalog.pmdb_domains[domain].db
+            task = db.get_task_by_id(task_id)
+            if not task:
+                raise HTTPException(status_code=404, detail="Task not found")
+
+            return self.templates.TemplateResponse(
+                "pm_task.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "task": task
+                }
+            )
+
         return router
+    

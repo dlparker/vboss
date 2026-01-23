@@ -21,7 +21,7 @@
                 <li>
                     <div
                         class="tree-toggle flex items-center gap-2 p-2 rounded-lg"
-                        hx-get="/ui/tree/domain/{{ domain }}/phase/{{ phase.phase_id }}/tasks"
+                        hx-get="/ui/pm/{{ domain }}/phase/{{ phase.phase_id }}/tasks"
                         hx-target="#domain-{{domain}}-phase-{{ phase.phase_id }}-tasks"
                         hx-swap="innerHTML"
                         hx-trigger="click once"
@@ -63,7 +63,7 @@
             <span class="text-base-content/50 text-sm">({{ tasks|length }} direct)</span>
         </div>
         <div class="tree-children tree-node hidden">
-            {% include "tree_tasks.html" %}
+            {% include "pm_tasks.html" %}
         </div>
     </li>
     {% endif %}

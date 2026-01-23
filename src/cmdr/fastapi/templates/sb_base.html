@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 
-{% block title %}CMDR - Tree View{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -49,7 +48,7 @@
     <div class="p-4">
       <div
         id="tree-root"
-        hx-get="/ui/tree/domains"
+        hx-get="/ui/domains"
         hx-trigger="load"
         hx-swap="innerHTML"
       >
@@ -88,15 +87,7 @@
     </div>
 
     <!-- Page content -->
-    <main class="flex-1 p-6">
-      <h1 class="text-4xl font-bold mb-4">Current Focus</h1>
-      <p class="text-base-content/70 mb-6">Explore domains, projects, phases, and tasks in a hierarchical view.</p>
-      
-      <!-- Your main workspace / preview area here -->
-      <div class="prose max-w-none">
-        <p>Main content goes here… (this stays visible underneath when drawer is open)</p>
-      </div>
-    </main>
+  {% block sb_main_content %}{% endblock %}
   </div>
 </div>
 {% endblock %}

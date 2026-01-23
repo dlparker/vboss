@@ -1,10 +1,18 @@
-{# List of tasks - can be included or used as a partial #}
+{% extends "sb_base.html" %}
 
-{% if tasks %}
-<ul class="space-y-1">
-    {% for task in tasks %}
+{% block title %}Project Management Task View{% endblock %}
+{% block sb_main_content %}
+<main class="flex-1 p-6">
+  <ul class="space-y-1">
     <li class="flex items-center gap-2 p-2 rounded-lg hover:bg-base-300">
-        {# Status indicator #}
+       ID: {{ task.task_id }}
+    </li>
+    <li class="flex items-center gap-2 p-2 rounded-lg hover:bg-base-300">
+        Name: {{ task.name }}
+    </li>
+    <li class="flex items-center gap-2 p-2 rounded-lg hover:bg-base-300">
+      {# Status indicator #}
+      Status:
         {% if task.status == 'Done' %}
         <span class="badge badge-success badge-sm">Done</span>
         {% elif task.status == 'InProgress' %}
@@ -14,15 +22,13 @@
         {% else %}
         <span class="badge badge-ghost badge-sm">{{ task.status }}</span>
         {% endif %}
-
-        <span>{{ task.name }}</span>
-
+    </li>
+    <li>
         {% if task.description %}
         <span class="text-base-content/50 text-sm truncate max-w-xs">- {{ task.description }}</span>
         {% endif %}
     </li>
-    {% endfor %}
-</ul>
-{% else %}
-<p class="text-base-content/50 italic p-2">No tasks.</p>
-{% endif %}
+  </ul>
+</main>
+{% endblock %}
+
