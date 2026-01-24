@@ -4,12 +4,12 @@ import logging
 import argparse
 import uvicorn
 import json
-from cmdr.fastapi.server import CmdrServer
+from vboss.fastapi.server import VBossServer
 
 
 async def main():
     parser = argparse.ArgumentParser(
-        description="CMDR Server",
+        description="VBoss Server",
     )
 
     default_config = Path(__file__).parent.parent / "example_dbs" / "config.json"
@@ -20,7 +20,7 @@ async def main():
         help=f'Path to config file (default: {default_config})'
     )
     args = parser.parse_args()
-    server = CmdrServer(args.config)
+    server = VBossServer(args.config)
     config = uvicorn.Config(
         server.app,
         host='0.0.0.0',

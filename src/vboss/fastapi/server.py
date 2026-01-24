@@ -11,11 +11,11 @@ from jinja2_fragments.fastapi import Jinja2Blocks
 from jinja2 import Environment, ChoiceLoader, FileSystemLoader  # For multiple directories
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from cmdr.store.models import ModelDB, DomainCatalog
-from cmdr.fastapi.cantons.pm.api_router import PMDBAPIService
-from cmdr.fastapi.cantons.pm.ui_router import PMUIRouter
-from cmdr.fastapi.shared.api_router import TAPAPIService
-from cmdr.fastapi.shared.ui_router import UIRouter
+from vboss.store.models import ModelDB, DomainCatalog
+from vboss.fastapi.cantons.pm.api_router import PMDBAPIService
+from vboss.fastapi.cantons.pm.ui_router import PMUIRouter
+from vboss.fastapi.shared.api_router import TAPAPIService
+from vboss.fastapi.shared.ui_router import UIRouter
 
 @dataclass
 class TAPFocus:
@@ -23,7 +23,7 @@ class TAPFocus:
     focus_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     create_time: float = field(default_factory=time.time)
 
-class CmdrServer:
+class VBossServer:
 
     def __init__(self, config_path: str):
         self.domain_catalog = DomainCatalog.from_json_config(config_path)
@@ -37,14 +37,14 @@ class CmdrServer:
             ]),
             autoescape=select_autoescape("html", "jinja2"),
             # Optional: add other env settings like trim_blocks=True, lstrip_blocks=True
-        )        
+        )
         #self.templates = Jinja2Templates(env=env)
         self.templates = Jinja2Blocks(env=env)
         self.pmdb_service = PMDBAPIService(self)
         self.pmui_router = PMUIRouter(self)
         self.tap_service = TAPAPIService(self)
         self.ui_router = UIRouter(self)
-        self.title = "Cmdr API"
+        self.title = "VBoss API"
         self.description = "Task management REST API"
         self.api_version =  "0.1.0"
         self.app = FastAPI(title=self.title,

@@ -6,7 +6,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from cmdr.store.models import ModelDB
+from vboss.store.models import ModelDB
 
 
 # ============================================================================
@@ -152,7 +152,7 @@ class PMDBAPIService:
         return self.domain_catalog.pmdb_domains[domain].db
 
     async def get_tap_focus(self):
-        from cmdr.fastapi.server import TAPFocus
+        from vboss.fastapi.server import TAPFocus
         if self.server.tap_focus is None:
             domain = next(iter(self.domain_catalog.pmdb_domains))
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -165,7 +165,7 @@ class PMDBAPIService:
                                 uuid=self.server.tap_focus.focus_id)
 
     async def set_tap_task(self, task_id:int):
-        from cmdr.fastapi.server import TAPFocus
+        from vboss.fastapi.server import TAPFocus
         if self.server.tap_focus is None:
             db = self.domain_catalog.pmdb_domains[domain].db
             f_dict = dict(domain=domain, url_name="pm:", task_id=task_id)

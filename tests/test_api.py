@@ -6,8 +6,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from cmdr.store.models import ModelDB, DomainCatalog
-from cmdr.fastapi.cantons.pm.api_router import PMDBAPIService
+from vboss.store.models import ModelDB, DomainCatalog
+from vboss.fastapi.cantons.pm.api_router import PMDBAPIService
 
 
 @pytest.fixture

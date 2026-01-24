@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a research/experimentation project ("cmdr") for low-cost experiments to test ideas that may improve other projects. It follows the LabsNFoundries development process documented in `process_docs/`.
+This is a research/experimentation project ("vboss") for low-cost experiments to test ideas that may improve other projects. It follows the LabsNFoundries development process documented in `process_docs/`.
 
 ## Development Commands
 
@@ -21,7 +21,7 @@ uv run pytest -m "not slow"
 
 ## Architecture
 
-### Core Component: TaskDB (`src/cmdr/store/task_db.py`)
+### Core Component: TaskDB (`src/vboss/store/task_db.py`)
 
 A SQLite-based task management system with three main entities:
 
@@ -37,8 +37,8 @@ Key patterns:
 
 ### Directory Structure
 
-- `src/cmdr/store/` - Database layer (task_db.py)
-- `src/cmdr/fastapi/` - FastAPI endpoints (placeholder)
+- `src/vboss/store/` - Database layer (task_db.py)
+- `src/vboss/fastapi/` - FastAPI endpoints (placeholder)
 - `tests/` - Pytest test suite
 - `process_docs/` - Development process documentation
 

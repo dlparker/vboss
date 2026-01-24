@@ -11,7 +11,7 @@ import shutil
 import json
 import pytest
 
-from cmdr.store.models import (ModelDB, TaskRecord, ProjectRecord, PhaseRecord,
+from vboss.store.models import (ModelDB, TaskRecord, ProjectRecord, PhaseRecord,
                                 FilterWrapper, Task, Project, Phase)
 
 

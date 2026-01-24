@@ -10,8 +10,8 @@ import os
 from pathlib import Path
 import pytest
 
-from cmdr.store.task_db import TaskDB
-from cmdr.store.models import ModelDB
+from vboss.store.task_db import TaskDB
+from vboss.store.models import ModelDB
 
 
 @pytest.fixture

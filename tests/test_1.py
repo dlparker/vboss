@@ -11,7 +11,7 @@ import shutil
 import json
 import pytest
 
-from cmdr.store.task_db import (TaskDB, TaskRecord, ProjectRecord, PhaseRecord, FilterWrapper)
+from vboss.store.task_db import (TaskDB, TaskRecord, ProjectRecord, PhaseRecord, FilterWrapper)
 
 @pytest.fixture
 def create_db():
