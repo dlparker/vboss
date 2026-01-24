@@ -61,29 +61,6 @@ class PMUIRouter:
                 {"request": request, "domains": domains}
             )
 
-        @router.get("/TAP/task", response_class=HTMLResponse, name="pm:tap-task") 
-        async def tap_task(request: Request):
-            from vboss.fastapi.server import TAPFocus
-            if self.server.tap_focus is None:
-                domain = next(iter(self.domain_catalog.pmdb_domains))
-                db = self.domain_catalog.pmdb_domains[domain].db
-                f_dict = dict(domain=domain, url_name="pm:", task_id=1)
-                focus = self.server.tap_focus = TAPFocus(state=f_dict)
-            else:
-                focus = self.server.tap_focus
-                db = self.domain_catalog.pmdb_domains[focus.state['domain']].db
-            task = db.get_task_by_id(focus.state['task_id'])
-            if not task:
-                raise HTTPException(status_code=404, detail="Task not found")
-            
-            return self.templates.TemplateResponse(
-                "tap_task.html",
-                {
-                    "request": request,
-                    "domain": focus.state['domain'],
-                    "task": task
-                }
-            )
 
         @router.get("/{domain}/projects", response_class=HTMLResponse, name="pm:domain-projects")
         async def pm_projects(request: Request, domain: str):
