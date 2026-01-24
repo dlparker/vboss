@@ -89,28 +89,24 @@ class PMUIRouter:
         async def pm_projects(request: Request, domain: str):
             db = self.domain_catalog.pmdb_domains[domain].db
             projects = db.get_projects()
-            return self.templates.TemplateResponse(
-                "pm_projects.html",
-                {
-                    "request": request,
-                    "domain": domain,
-                    "projects": projects
-                }
-            )
-
-        @router.get("/ui/pm/{domain}/projects-partial", response_class=HTMLResponse, name="pm:domain-projects-partial")
-        async def pm_projects_partial(request: Request, domain: str):
-            db = self.domain_catalog.pmdb_domains[domain].db
-            projects = db.get_projects()
-            return self.templates.TemplateResponse(
-                "pm_projects.html",
-                {
-                    "request": request,
-                    "domain": domain,
-                    "projects": projects,
-                },
-                block_name="sb_main_content"
-            )
+            is_htmx = request.headers.get("HX-Request") == "true"
+            context = {
+                "request": request,
+                "domain": domain,
+                "projects": projects,
+            }
+            if is_htmx:
+                # HTMX → render only the main content block
+                return self.templates.TemplateResponse(
+                    "pm_projects.html",
+                    context,
+                    block_name="sb_main_content"
+                )
+            else:
+                return self.templates.TemplateResponse(
+                    "pm_projects.html",
+                    context
+                )  
 
         @router.get("/ui/pm/{domain}/project/{project_id}/children", response_class=HTMLResponse, name="pm:project-children")
         async def pm_project_children(request: Request, domain: str, project_id: int):
