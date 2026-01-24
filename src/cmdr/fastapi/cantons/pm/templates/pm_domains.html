@@ -4,7 +4,7 @@
     <li>
         <div
             class="tree-toggle flex items-center gap-2 p-2 rounded-lg"
-            hx-get="/ui/pm/{{ domain.name }}/projects"
+            hx-get="{{ url_for('pm:domain-projects-partial', domain=domain.name) }}"
             hx-target="#domain-{{ loop.index }}-children"
             hx-swap="innerHTML"
             hx-trigger="click once"

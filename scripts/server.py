@@ -4,7 +4,7 @@ import logging
 import argparse
 import uvicorn
 import json
-from cmdr.fastapi.app import CmdrServer
+from cmdr.fastapi.server import CmdrServer
 
 
 async def main():

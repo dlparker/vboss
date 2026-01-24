@@ -32,43 +32,18 @@ def time_ago(ts):
         return f"{int(elapsed / 86400)}d ago"
 
 
-class UIRouter:
+class PMUIRouter:
     """Router for HTML UI pages using HTMX, Tailwind CSS, and daisyUI."""
 
     def __init__(self, server):
         self.server = server
         self.domain_catalog = server.domain_catalog
-        # Set up Jinja2 templates
-        templates_dir = Path(__file__).parent / "templates"
-        self.templates = Jinja2Templates(directory=str(templates_dir))
-        # Add custom filters
+        self.templates = server.templates
         self.templates.env.filters['format_timestamp'] = format_timestamp
         self.templates.env.filters['time_ago'] = time_ago
 
-    async def _get_status_data(self):
-        return {
-            "status": "running",
-        }
-
     def become_router(self):
         router = APIRouter()
-
-        @router.get("/", response_class=HTMLResponse, name="ui:home")
-        async def home(request: Request):
-            """Render the home page."""
-            return self.templates.TemplateResponse(
-                "home.html",
-                {"request": request}
-            )
-
-        @router.get("/ui/status-partial", response_class=HTMLResponse, name="ui:status-partial")
-        async def status_partial(request: Request):
-            """Return partial HTML for status display (for HTMX)."""
-            status_data = await self._get_status_data()
-            return self.templates.TemplateResponse(
-                "status_partial.html",
-                {"request": request, "status": status_data}
-            )
 
         # ====================================================================
         # Tree View Routes — PM section
@@ -88,7 +63,7 @@ class UIRouter:
 
         @router.get("/ui/TAP/task", response_class=HTMLResponse, name="pm:tap-task") 
         async def tap_task(request: Request):
-            from cmdr.fastapi.app import TAPFocus
+            from cmdr.fastapi.server import TAPFocus
             if self.server.tap_focus is None:
                 domain = next(iter(self.domain_catalog.pmdb_domains))
                 db = self.domain_catalog.pmdb_domains[domain].db
@@ -102,7 +77,7 @@ class UIRouter:
                 raise HTTPException(status_code=404, detail="Task not found")
             
             return self.templates.TemplateResponse(
-                "tap_focus.html",
+                "tap_task.html",
                 {
                     "request": request,
                     "domain": focus.state['domain'],
@@ -112,7 +87,6 @@ class UIRouter:
 
         @router.get("/ui/pm/{domain}/projects", response_class=HTMLResponse, name="pm:domain-projects")
         async def pm_projects(request: Request, domain: str):
-            """Return projects for a domain."""
             db = self.domain_catalog.pmdb_domains[domain].db
             projects = db.get_projects()
             return self.templates.TemplateResponse(
@@ -122,6 +96,20 @@ class UIRouter:
                     "domain": domain,
                     "projects": projects
                 }
+            )
+
+        @router.get("/ui/pm/{domain}/projects-partial", response_class=HTMLResponse, name="pm:domain-projects-partial")
+        async def pm_projects_partial(request: Request, domain: str):
+            db = self.domain_catalog.pmdb_domains[domain].db
+            projects = db.get_projects()
+            return self.templates.TemplateResponse(
+                "pm_projects.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "projects": projects,
+                },
+                block_name="sb_main_content"
             )
 
         @router.get("/ui/pm/{domain}/project/{project_id}/children", response_class=HTMLResponse, name="pm:project-children")
@@ -147,6 +135,31 @@ class UIRouter:
                 }
             )
 
+        @router.get("/ui/pm/{domain}/project/{project_id}/children-frag", response_class=HTMLResponse, name="pm:project-children-frag")
+        async def pm_project_children(request: Request, domain: str, project_id: int):
+            """Return phases and tasks for a project."""
+            db = self.domain_catalog.pmdb_domains[domain].db
+            project = db.get_project_by_id(project_id)
+            if not project:
+                raise HTTPException(status_code=404, detail="Project not found")
+
+            phases = project.get_phases()
+            all_tasks = project.get_tasks()
+            direct_tasks = [t for t in all_tasks if t.phase_id is None]
+
+            return self.templates.TemplateResponse(
+                "pm_project_children.html",
+                {
+                    "request": request,
+                    "domain": domain,
+                    "project": project,
+                    "phases": phases,
+                    "tasks": direct_tasks
+                }
+            )
+            rendered_html = render_block(
+                environment, "page.html.jinja2", "content", magic_number=42
+            )            
         @router.get("/ui/pm/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse, name="pm:phase-tasks")
         async def pm_phase_tasks(request: Request, domain: str, phase_id: int):
             """Return tasks for a phase."""

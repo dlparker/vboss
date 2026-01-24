@@ -113,15 +113,14 @@ class TAPFocusResponse(BaseModel):
 
 class PMDBAPIService:
 
-    def __init__(self, server):
+    def __init__(self, server, prefix_tag="pm_api"):
         self.server = server
+        self.prefix_tag = prefix_tag
         self.domain_catalog = server.domain_catalog
-        self._router = APIRouter(prefix="/api", tags=["api"])
+        self._router = APIRouter(prefix=f"/{prefix_tag}", tags=[prefix_tag])
 
     def become_router(self) -> APIRouter:
         """Return a router with all routes bound to this instance."""
-        self._router.add_api_route("/tap_focus/set_task", self.set_tap_task, methods=["GET"], response_model=TAPFocusResponse)
-        self._router.add_api_route("/tap_focus", self.get_tap_focus, methods=["GET"], response_model=TAPFocusResponse)
         self._router.add_api_route("/domains", self.list_domains, methods=["GET"], response_model=list[DomainResponse])
         self._router.add_api_route("/{domain}/projects", self.list_projects, methods=["GET"], response_model=list[ProjectResponse])
         self._router.add_api_route("/{domain}/projects/{project_id}", self.get_project, methods=["GET"], response_model=ProjectResponse)
@@ -153,7 +152,7 @@ class PMDBAPIService:
         return self.domain_catalog.pmdb_domains[domain].db
 
     async def get_tap_focus(self):
-        from cmdr.fastapi.app import TAPFocus
+        from cmdr.fastapi.server import TAPFocus
         if self.server.tap_focus is None:
             domain = next(iter(self.domain_catalog.pmdb_domains))
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -166,7 +165,7 @@ class PMDBAPIService:
                                 uuid=self.server.tap_focus.focus_id)
 
     async def set_tap_task(self, task_id:int):
-        from cmdr.fastapi.app import TAPFocus
+        from cmdr.fastapi.server import TAPFocus
         if self.server.tap_focus is None:
             db = self.domain_catalog.pmdb_domains[domain].db
             f_dict = dict(domain=domain, url_name="pm:", task_id=task_id)
