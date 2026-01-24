@@ -6,7 +6,7 @@ import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-#from fastapi.templating import Jinja2Templates
+
 from jinja2_fragments.fastapi import Jinja2Blocks
 from jinja2 import Environment, ChoiceLoader, FileSystemLoader  # For multiple directories
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -51,10 +51,10 @@ class CmdrServer:
                            description=self.description,
                            version=self.api_version,
                            lifespan=self.lifespan)
-        self.app.include_router(self.pmdb_service.become_router())
-        self.app.include_router(self.pmui_router.become_router())
-        self.app.include_router(self.tap_service.become_router())
-        self.app.include_router(self.ui_router.become_router())
+        self.app.include_router(self.pmdb_service.become_router(), prefix="/pm/api")
+        self.app.include_router(self.pmui_router.become_router(), prefix="/pm")
+        self.app.include_router(self.tap_service.become_router(), prefix="/tap/api")
+        self.app.include_router(self.ui_router.become_router(), prefix="/tap")
         self.tap_focus = None
 
     def add_router(self, router):

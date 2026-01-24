@@ -49,7 +49,7 @@ class PMUIRouter:
         # Tree View Routes — PM section
         # ====================================================================
 
-        @router.get("/ui/domains", response_class=HTMLResponse, name="pm:domains")
+        @router.get("/domains", response_class=HTMLResponse, name="pm:domains")
         async def pm_domains(request: Request):
             """Return domains list for tree view."""
             domains = [
@@ -61,7 +61,7 @@ class PMUIRouter:
                 {"request": request, "domains": domains}
             )
 
-        @router.get("/ui/TAP/task", response_class=HTMLResponse, name="pm:tap-task") 
+        @router.get("/TAP/task", response_class=HTMLResponse, name="pm:tap-task") 
         async def tap_task(request: Request):
             from cmdr.fastapi.server import TAPFocus
             if self.server.tap_focus is None:
@@ -85,7 +85,7 @@ class PMUIRouter:
                 }
             )
 
-        @router.get("/ui/pm/{domain}/projects", response_class=HTMLResponse, name="pm:domain-projects")
+        @router.get("/{domain}/projects", response_class=HTMLResponse, name="pm:domain-projects")
         async def pm_projects(request: Request, domain: str):
             db = self.domain_catalog.pmdb_domains[domain].db
             projects = db.get_projects()
@@ -108,7 +108,7 @@ class PMUIRouter:
                     context
                 )  
 
-        @router.get("/ui/pm/{domain}/project/{project_id}/children", response_class=HTMLResponse, name="pm:project-children")
+        @router.get("/{domain}/project/{project_id}/children", response_class=HTMLResponse, name="pm:project-children")
         async def pm_project_children(request: Request, domain: str, project_id: int):
             """Return phases and tasks for a project."""
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -121,7 +121,7 @@ class PMUIRouter:
             direct_tasks = [t for t in all_tasks if t.phase_id is None]
 
             return self.templates.TemplateResponse(
-                "pm_project_children.html",
+                "frags/pm_project_children.html",
                 {
                     "request": request,
                     "domain": domain,
@@ -131,7 +131,7 @@ class PMUIRouter:
                 }
             )
 
-        @router.get("/ui/pm/{domain}/project/{project_id}/children-frag", response_class=HTMLResponse, name="pm:project-children-frag")
+        @router.get("/{domain}/project/{project_id}/children-frag", response_class=HTMLResponse, name="pm:project-children-frag")
         async def pm_project_children(request: Request, domain: str, project_id: int):
             """Return phases and tasks for a project."""
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -156,7 +156,7 @@ class PMUIRouter:
             rendered_html = render_block(
                 environment, "page.html.jinja2", "content", magic_number=42
             )            
-        @router.get("/ui/pm/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse, name="pm:phase-tasks")
+        @router.get("/{domain}/phase/{phase_id}/tasks", response_class=HTMLResponse, name="pm:phase-tasks")
         async def pm_phase_tasks(request: Request, domain: str, phase_id: int):
             """Return tasks for a phase."""
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -175,7 +175,7 @@ class PMUIRouter:
                 }
             )
 
-        @router.get("/ui/pm/{domain}/phase/{phase_id}/tasks-partial", response_class=HTMLResponse, name="pm:phase-tasks-partial")
+        @router.get("/{domain}/phase/{phase_id}/tasks-partial", response_class=HTMLResponse, name="pm:phase-tasks-partial")
         async def pm_phase_tasks(request: Request, domain: str, phase_id: int):
             db = self.domain_catalog.pmdb_domains[domain].db
             phase = db.get_phase_by_id(phase_id)
@@ -193,7 +193,7 @@ class PMUIRouter:
                 }
             )
 
-        @router.get("/ui/pm/{domain}/task/{task_id}", response_class=HTMLResponse, name="pm:task-detail")
+        @router.get("/{domain}/task/{task_id}", response_class=HTMLResponse, name="pm:task-detail")
         async def pm_task(request: Request, domain: str, task_id: int):
             """Return detail view for a single task."""
             db = self.domain_catalog.pmdb_domains[domain].db
@@ -210,7 +210,7 @@ class PMUIRouter:
                 }
             )
 
-        @router.get("/ui/pm/{domain}/task/{task_id}/partial", response_class=HTMLResponse, name="pm:task-detail-partial")
+        @router.get("/{domain}/task/{task_id}/partial", response_class=HTMLResponse, name="pm:task-detail-partial")
         async def pm_task(request: Request, domain: str, task_id: int):
             db = self.domain_catalog.pmdb_domains[domain].db
             task = db.get_task_by_id(task_id)

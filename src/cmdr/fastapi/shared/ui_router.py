@@ -32,7 +32,7 @@ class UIRouter:
                 {"request": request}
             )
 
-        @router.get("/ui/status-partial", response_class=HTMLResponse, name="ui:status-partial")
+        @router.get("/status-partial", response_class=HTMLResponse, name="ui:status-partial")
         async def status_partial(request: Request):
             """Return partial HTML for status display (for HTMX)."""
             status_data = await self._get_status_data()

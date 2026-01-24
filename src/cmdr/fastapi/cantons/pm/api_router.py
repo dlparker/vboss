@@ -117,7 +117,7 @@ class PMDBAPIService:
         self.server = server
         self.prefix_tag = prefix_tag
         self.domain_catalog = server.domain_catalog
-        self._router = APIRouter(prefix=f"/{prefix_tag}", tags=[prefix_tag])
+        self._router = APIRouter(tags=[prefix_tag])
 
     def become_router(self) -> APIRouter:
         """Return a router with all routes bound to this instance."""
