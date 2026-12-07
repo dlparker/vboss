@@ -1,8 +1,5 @@
 from pathlib import Path
-from dataclasses import dataclass, field
-import uuid
-import time
-import json
+from typing import Optional
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -14,7 +11,6 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from dpm.fastapi.dpm.api_router import PMDBAPIService
 from dpm.fastapi.dpm.ui_router import PMDBUIRouter
 from dpm.fastapi.server import DPMManager, template_paths as dpm_templates
-from vboss.fastapi.shared.api_router import TAPAPIService
 from vboss.fastapi.shared.ui_router import UIRouter
 from dpm.fastapi.dpm.ui_crud_router import PMDBCrudRouter
 from dpm.fastapi.dpm.ui_kanban_router import PMDBKanbanRouter
@@ -24,12 +20,7 @@ from dpm.fastapi.sw.ui_kanban_router import SWKanbanRouter
 from dpm.fastapi.sw.ui_criteria_router import SWCriteriaRouter
 from dpm.fastapi.sw.ui_report_router import SWReportRouter
 from dpm.fastapi.sw.api_router import SWAPIService
-
-@dataclass
-class TAPFocus:
-    state: dict = field(default_factory=dict)
-    focus_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    create_time: float = field(default_factory=time.time)
+from dpm.fastapi.dpm.tap_api_router import TAPAPIService, TAPFocus
 
 class VBossServer:
 
@@ -60,7 +51,7 @@ class VBossServer:
         self.sw_criteria_router = SWCriteriaRouter(self, self.dpm_manager)
         self.sw_report_router = SWReportRouter(self, self.dpm_manager)
         self.sw_api_service = SWAPIService(self, self.dpm_manager)
-        self.tap_service = TAPAPIService(self)
+        self.tap_service = TAPAPIService(self, self.dpm_manager)
         self.ui_router = UIRouter(self)
         self.title = "VBoss API"
         self.description = "Task management REST API"
@@ -81,7 +72,7 @@ class VBossServer:
         self.app.include_router(self.sw_report_router.become_router())
         self.app.include_router(self.sw_ui_router.become_router())
         self.app.include_router(self.tap_service.become_router(), prefix="/tap/api")
-        self.tap_focus = None
+        self.tap_focus: Optional[TAPFocus] = None
 
     def add_router(self, router):
         self.app.include_router(router)

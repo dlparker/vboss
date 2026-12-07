@@ -43,15 +43,8 @@ class UIRouter:
 
         @router.get("/TAP/task", response_class=HTMLResponse, name="pm:tap-task") 
         async def tap_task(request: Request):
-            from vboss.fastapi.server import TAPFocus
-            if self.server.tap_focus is None:
-                domain = self.dpm_manager.get_default_domain()
-                db = self.dpm_manager.get_db_for_domain(domain)
-                f_dict = dict(domain=domain, url_name="pm:", task_id=1)
-                focus = self.server.tap_focus = TAPFocus(state=f_dict)
-            else:
-                focus = self.server.tap_focus
-                db = self.dpm_manager.get_db_for_domain(focus.state['domain'])
+            focus = self.server.tap_service.get_focus()
+            db = self.dpm_manager.get_db_for_domain(focus.state['domain'])
             task = db.get_task_by_id(focus.state['task_id'])
             if not task:
                 raise HTTPException(status_code=404, detail="Task not found")
